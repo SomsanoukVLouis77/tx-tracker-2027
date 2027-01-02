@@ -1,0 +1,10 @@
+date,merchant,category,amount
+2027-01-01,Melbourne Electronics,Tech,5400.50
+2027-01-01,Woolworths,Groceries,85.20
+2027-01-01,Bad Charge,Tech,-50.00
+2027-01-02,Zero Test,Food,0.00
+2027-01-02,Coles,Groceries,114.80
+2027-01-02,Office Coffee, Food ,6.50
+2027-01-02,Corrupt Row,Transport,abc
+2027-01-02,Myki Topup,,25.00
+2027-01-02,JB Hi-Fi,Tech,299.00
