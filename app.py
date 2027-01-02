@@ -1,5 +1,7 @@
+import csv 
 import logging
-from typing import Any 
+from pathlib import Path
+from typing import Any
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 
 def is_valid_amount(amount: float) -> bool:
@@ -21,15 +23,37 @@ def summarize_by_category(transactions: list[dict[str, Any]]) -> dict[str, float
         totals[category] = totals.get(category, 0.0) + tx["amount"]
     return totals
 
+def load_transactions(file_path: Path) -> list[dict[str, Any]]:
+    """Read and clean transaction rows from a CSV file."""
+    transactions: list[dict[str, Any]] = []
+
+    with file_path.open(mode="r", encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        for row_num, row in enumerate(reader, start=2):
+            merchant = (row.get("merchant") or "").strip()
+            category = (row.get("category") or "").strip() or "Uncategorized"
+            raw_amount = (row.get("amount") or "").strip()
+
+            try:
+                amount = float(raw_amount)
+            except ValueError:
+                logging.error(f"Row {row_num}: Invalid amount '{raw_amount}' for merchant '{merchant}'")
+                continue
+
+            transactions.append(
+                {
+                    "date": (row.get("date") or "").strip(),
+                    "merchant": merchant,
+                    "category": category,
+                    "amount": amount,
+                }
+            )
+    return transactions
+
+
 def main() -> None:
-    transactions: list[dict[str, Any]] = [
-        {"merchant": "Melbourne Electromics", "category": "Tech", "amount": 5400.50},
-        {"merchant": "Woolworths", "category": "Groceries", "amount": 85.20},
-        {"merchant": "Bad Charge", "category": "Tech", "amount": -50.00},
-        {"merchant": "Zero Test", "category": "Food", "amount": 0.00},
-        {"merchant": "Coles", "category": "Groceries", "amount": 114.80},
-        {"merchant": "Office Coffee", "category": "Food", "amount": 6.50},
-    ]
+    data_path = Path("data/transactions.csv")
+    transactions = load_transactions(data_path)
     for tx in transactions:
         if not is_valid_amount(tx["amount"]):
             logging.error(f"Invalid transaction amount: {tx['amount']} for {tx['merchant']}")
